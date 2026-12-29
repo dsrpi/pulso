@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pulso" />
+  <meta name="theme-color" content="#F5F5F7" id="themeColorMeta" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%230EA5E9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='white' stroke-width='12'/%3E%3Cpath d='M70 92l14 14 28-30' fill='none' stroke='white' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Pulso — Notas, Tareas y Recordatorios</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --bg-elevated: #FFFFFF;
+      --bg-subtle: #E9E9EF;
+      --bg-glass: rgba(242, 242, 247, 0.84);
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --text-tertiary: #9CA3AF;
+      --border: rgba(17, 24, 39, 0.08);
+      --border-strong: rgba(17, 24, 39, 0.14);
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.12);
+      --accent-hover: #0070E0;
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #EF4444;
+      --rose-soft: rgba(239, 68, 68, 0.14);
+      --violet: #6366F1;
+      --violet-soft: rgba(99, 102, 241, 0.14);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-fab: 0 10px 24px rgba(10, 132, 255, 0.35);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --note-default: #FFFFFF;
+      --note-blue: #EFF6FF;
+      --note-amber: #FFFBEB;
+      --note-green: #ECFDF5;
+      --note-rose: #FEF2F2;
+      --note-violet: #F5F3FF;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --bg-elevated: #1C1C1E;
+      --bg-subtle: #2C2C2E;
+      --bg-glass: rgba(28, 28, 30, 0.86);
+      --text: #F9FAFB;
+      --text-secondary: #9CA3AF;
+      --text-tertiary: #6B7280;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.2);
+      --accent-hover: #409CFF;
+      --green: #34D399;
+      --green-soft: rgba(52, 211, 153, 0.18);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.18);
+      --rose: #F87171;
+      --rose-soft: rgba(248, 113, 113, 0.18);
+      --violet: #818CF8;
+      --violet-soft: rgba(129, 140, 248, 0.18);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --shadow-fab: 0 10px 26px rgba(10, 132, 255, 0.45);
+      --note-default: #1C1C1E;
+      --note-blue: #172554;
+      --note-amber: #422006;
+      --note-green: #064E3B;
+      --note-rose: #450A0A;
+      --note-violet: #2E1065;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Desktop framing so it feels ergonomic like an iPhone app */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    @media (min-width: 600px) {
+      body {
+        background: radial-gradient(circle at top, rgba(10, 132, 255, 0.08), transparent 55%), var(--bg-subtle);
+        padding: 16px 0;
+      }
+      .app-shell {
+        min-height: calc(100vh - 32px);
+        border-radius: 36px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+      .tab-bar {
+        border-radius: 0 0 36px 36px;
+      }
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(14px + var(--safe-top)) 18px 12px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-header.scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    .header-titles {
+      min-width: 0;
+    }
+
+    .header-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Main scroll content */
+    .content {
+      flex: 1;
+      padding: 12px 16px calc(110px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    .view {
+      display: none;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Progress Card on Today */
+    .hero-card {
+      background: linear-gradient(135deg, #0A84FF 0%, #4F46E5 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 24px rgba(10, 132, 255, 0.24);
+      margin-bottom: 14px;
+    }
+
+    .hero-copy h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+    }
+
+    .ring-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    /* Quick Capture Bar */
+    .quick-capture {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .quick-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      padding: 6px 4px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .quick-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .quick-type-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-types {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .qtype-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .qtype-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quick-send-btn {
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .quick-send-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 2px 10px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-link {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Search & Filter chips */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 15px;
+      padding: 11px 14px 11px 40px;
+      border-radius: var(--radius-md);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg-elevated);
+      border-color: var(--text);
+    }
+
+    /* Cards & List items */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.14s ease, opacity 0.18s ease;
+      cursor: pointer;
+    }
+
+    .item-card:active {
+      transform: scale(0.985);
+    }
+
+    .item-card.completed {
+      opacity: 0.6;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      color: transparent;
+      transition: all 0.16s ease;
+      padding: 0;
+    }
+
+    .check-circle.priority-alta {
+      border-color: var(--rose);
+    }
+
+    .check-circle.priority-media {
+      border-color: var(--amber);
+    }
+
+    .check-circle.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+
+    .item-card.completed .item-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .badge-alta { background: var(--rose-soft); color: var(--rose); }
+    .badge-media { background: var(--amber-soft); color: var(--amber); }
+    .badge-baja { background: var(--green-soft); color: var(--green); }
+    .badge-time { background: var(--accent-soft); color: var(--accent); }
+    .badge-repeat { background: var(--violet-soft); color: var(--violet); }
+
+    .item-actions-inline {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 420px) {
+      .notes-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .note-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.14s ease;
+      position: relative;
+      min-height: 112px;
+    }
+
+    .note-card:active {
+      transform: scale(0.98);
+    }
+
+    .note-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .pin-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      padding: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pin-btn.pinned {
+      color: var(--amber);
+    }
+
+    .note-preview {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state svg {
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* Bottom ergonomic tab bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr auto 1fr 1fr;
+      align-items: center;
+      z-index: 30;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.92);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    .fab-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-fab);
+      transform: translateY(-10px);
+      transition: transform 0.16s ease, background 0.15s ease;
+      margin: 0 6px;
+    }
+
+    .fab-btn:active {
+      transform: translateY(-8px) scale(0.92);
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: var(--bg-elevated);
+      border-radius: 26px 26px 0 0;
+      padding: 10px 18px calc(22px + var(--safe-bottom));
+      overflow-y: auto;
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      border-color: var(--accent);
+    }
+
+    .field-textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .two-col-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tool-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .swatch.active {
+      transform: scale(1.14);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sheet-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      border: 1px solid var(--rose-soft);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Info Box in Settings */
+    .info-box {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 13px;
+      line-height: 1.48;
+      margin-bottom: 14px;
+    }
+
+    .info-box strong {
+      color: var(--accent);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: var(--text);
+      color: var(--bg-elevated);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      z-index: 80;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stat-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="top-header" id="topHeader">
+      <div class="header-titles">
+        <div class="header-date" id="headerDate">Hoy</div>
+        <h1 class="header-title" id="headerTitle">Hoy</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Cambiar tema" title="Modo claro/oscuro">
+          <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Ajustes" title="Ajustes e iPhone">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Area -->
+    <main class="content" id="mainContent">
+      <!-- VIEW: HOY -->
+      <section class="view active" id="view-hoy">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <h2 id="greetingText">¡Buen día!</h2>
+            <p id="progressSummary">Organiza tu jornada sin fricción.</p>
+          </div>
+          <div class="ring-wrap">
+            <svg width="68" height="68" viewBox="0 0 68 68">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="6"/>
+              <circle id="progressRing" cx="34" cy="34" r="28" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" style="transition: stroke-dashoffset 0.35s ease;"/>
+            </svg>
+            <div class="ring-pct" id="progressPct">0%</div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-pill">
+            <div class="stat-num" id="statTasks">0</div>
+            <div class="stat-lbl">Tareas hoy</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-num" id="statReminders">0</div>
+            <div class="stat-lbl">Recordatorios</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-num" id="statNotes">0</div>
+            <div class="stat-lbl">Notas</div>
+          </div>
+        </div>
+
+        <!-- Quick Capture -->
+        <div class="quick-capture">
+          <div class="quick-input-row">
+            <input type="text" id="quickInput" class="quick-input" placeholder="Captura rápida: idea, pendiente o aviso..." />
+          </div>
+          <div class="quick-type-row">
+            <div class="quick-types">
+              <button type="button" class="qtype-btn active" data-qtype="task">Tarea</button>
+              <button type="button" class="qtype-btn" data-qtype="note">Nota</button>
+              <button type="button" class="qtype-btn" data-qtype="reminder">Recordatorio</button>
+            </div>
+            <button type="button" id="quickAddBtn" class="quick-send-btn">Guardar</button>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>Próximos recordatorios</h3>
+          <button type="button" class="section-link" data-jump="recordatorios">Ver todos</button>
+        </div>
+        <div class="card-list" id="homeReminders"></div>
+
+        <div class="section-head">
+          <h3>Tareas de hoy</h3>
+          <button type="button" class="section-link" data-jump="tareas">Ver todas</button>
+        </div>
+        <div class="card-list" id="homeTasks"></div>
+
+        <div class="section-head">
+          <h3>Notas fijadas y recientes</h3>
+          <button type="button" class="section-link" data-jump="notas">Ver todas</button>
+        </div>
+        <div class="notes-grid two-col" id="homeNotes"></div>
+      </section>
+
+      <!-- VIEW: NOTAS -->
+      <section class="view" id="view-notas">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="noteSearch" class="search-input" placeholder="Buscar en tus notas..." />
+        </div>
+        <div class="chips-row" id="noteFilters">
+          <button type="button" class="chip active" data-filter="Todas">Todas</button>
+          <button type="button" class="chip" data-filter="Fijadas">Fijadas</button>
+          <button type="button" class="chip" data-filter="Personal">Personal</button>
+          <button type="button" class="chip" data-filter="Trabajo">Trabajo</button>
+          <button type="button" class="chip" data-filter="Ideas">Ideas</button>
+        </div>
+        <div class="notes-grid two-col" id="notesList"></div>
+      </section>
+
+      <!-- VIEW: TAREAS -->
+      <section class="view" id="view-tareas">
+        <div class="chips-row" id="taskFilters">
+          <button type="button" class="chip active" data-filter="pendientes">Pendientes</button>
+          <button type="button" class="chip" data-filter="hoy">Hoy</button>
+          <button type="button" class="chip" data-filter="alta">Alta prioridad</button>
+          <button type="button" class="chip" data-filter="completadas">Completadas</button>
+          <button type="button" class="chip" data-filter="todas">Todas</button>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+          <button type="button" id="clearDoneTasksBtn" class="section-link" style="display:none;">Limpiar completadas</button>
+        </div>
+        <div class="card-list" id="tasksList"></div>
+      </section>
+
+      <!-- VIEW: RECORDATORIOS -->
+      <section class="view" id="view-recordatorios">
+        <div class="chips-row" id="reminderFilters">
+          <button type="button" class="chip active" data-filter="activos">Activos</button>
+          <button type="button" class="chip" data-filter="hoy">Para hoy</button>
+          <button type="button" class="chip" data-filter="completados">Completados</button>
+        </div>
+        <div class="card-list" id="remindersList"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Thumb-Zone Navigation -->
+    <nav class="tab-bar" aria-label="Navegación principal">
+      <button type="button" class="tab-btn active" data-tab="hoy">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <span>Hoy</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="notas">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Notas</span>
+      </button>
+      <button type="button" class="fab-btn" id="fabBtn" aria-label="Crear nuevo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tareas">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Tareas</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="recordatorios">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Avisos</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Create / Edit Bottom Sheet -->
+  <div class="sheet-backdrop" id="editorBackdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="editorHeading">Nuevo elemento</h2>
+        <button type="button" class="icon-btn" id="closeEditorBtn" style="width:34px;height:34px;" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="seg-control" id="editorTypeSwitch">
+        <button type="button" class="seg-btn active" data-etype="note">Nota</button>
+        <button type="button" class="seg-btn" data-etype="task">Tarea</button>
+        <button type="button" class="seg-btn" data-etype="reminder">Recordatorio</button>
+      </div>
+
+      <form id="editorForm">
+        <div class="field-group">
+          <label class="field-label" for="fieldTitle">Título</label>
+          <input type="text" id="fieldTitle" class="field-input" placeholder="Escribe un título claro..." required />
+        </div>
+
+        <!-- Note specific fields -->
+        <div id="fieldsNote">
+          <div class="field-group">
+            <label class="field-label" for="fieldBody">Contenido</label>
+            <div class="editor-toolbar">
+              <button type="button" class="tool-chip" id="insertBulletBtn">+ Viñeta</button>
+              <button type="button" class="tool-chip" id="insertCheckBtn">+ Casilla</button>
+              <button type="button" class="tool-chip" id="insertTimeBtn">+ Hora</button>
+            </div>
+            <textarea id="fieldBody" class="field-textarea" placeholder="Escribe tus ideas, apuntes o lista..."></textarea>
+          </div>
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="field-label" for="fieldCategory">Categoría</label>
+              <select id="fieldCategory" class="field-select">
+                <option value="Personal">Personal</option>
+                <option value="Trabajo">Trabajo</option>
+                <option value="Ideas">Ideas</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Fijar arriba</label>
+              <button type="button" id="togglePinField" class="btn-secondary" style="height:43px;">
+                <span id="pinFieldLabel">No fijada</span>
+                <span id="pinFieldDot">○</span>
+              </button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Color suave</label>
+            <div class="swatches" id="colorSwatches">
+              <button type="button" class="swatch active" data-color="default" style="background:var(--note-default);" aria-label="Neutro"></button>
+              <button type="button" class="swatch" data-color="blue" style="background:var(--note-blue);" aria-label="Azul"></button>
+              <button type="button" class="swatch" data-color="amber" style="background:var(--note-amber);" aria-label="Ámbar"></button>
+              <button type="button" class="swatch" data-color="green" style="background:var(--note-green);" aria-label="Verde"></button>
+              <button type="button" class="swatch" data-color="violet" style="background:var(--note-violet);" aria-label="Violeta"></button>
+              <button type="button" class="swatch" data-color="rose" style="background:var(--note-rose);" aria-label="Rosa"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task specific fields -->
+        <div id="fieldsTask" style="display:none;">
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="field-label" for="fieldPriority">Prioridad</label>
+              <select id="fieldPriority" class="field-select">
+                <option value="alta">Alta</option>
+                <option value="media" selected>Media</option>
+                <option value="baja">Baja</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fieldTaskDate">Fecha</label>
+              <input type="date" id="fieldTaskDate" class="field-input" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fieldTaskNotes">Detalles opcionales</label>
+            <textarea id="fieldTaskNotes" class="field-textarea" style="min-height:80px;" placeholder="Contexto o pasos breves..."></textarea>
+          </div>
+        </div>
+
+        <!-- Reminder specific fields -->
+        <div id="fieldsReminder" style="display:none;">
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="field-label" for="fieldRemDate">Fecha</label>
+              <input type="date" id="fieldRemDate" class="field-input" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fieldRemTime">Hora</label>
+              <input type="time" id="fieldRemTime" class="field-input" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fieldRemRepeat">Repetición</label>
+            <select id="fieldRemRepeat" class="field-select">
+              <option value="Una vez">Una vez</option>
+              <option value="Diario">Diario</option>
+              <option value="Semanal">Semanal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="button" class="btn-danger" id="deleteItemBtn" style="display:none;">Eliminar</button>
+          <button type="submit" class="btn-primary" id="saveItemBtn">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & iPhone Install Sheet -->
+  <div class="sheet-backdrop" id="settingsBackdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title">Ajustes e iPhone</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" style="width:34px;height:34px;" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="info-box">
+        <strong>Cómo tener Pulso en tu iPhone:</strong><br/>
+        Abre este archivo HTML en <strong>Safari</strong> en tu iPhone (por ejemplo, subiéndolo a un alojamiento gratuito o compartiéndolo desde Archivos/Drive con vista web), pulsa <strong>Compartir</strong> y elige <strong>«Añadir a la pantalla de inicio»</strong>. Se abrirá a pantalla completa con su propio icono y sin barras del navegador.
+      </div>
+
+      <div class="card-list">
+        <button type="button" class="btn-secondary" id="notifPermBtn">
+          <span>Activar avisos del navegador</span>
+          <span id="notifStatus" style="font-size:12px;color:var(--text-secondary);">Comprobar</span>
+        </button>
+        <button type="button" class="btn-secondary" id="exportDataBtn">
+          <span>Exportar copia de seguridad (JSON)</span>
+          <span>↓</span>
+        </button>
+        <label class="btn-secondary" style="cursor:pointer;">
+          <span>Importar copia de seguridad (JSON)</span>
+          <span>↑</span>
+          <input type="file" id="importDataInput" accept="application/json,.json" style="display:none;" />
+        </label>
+        <button type="button" class="btn-secondary" id="resetDemoBtn" style="color:var(--rose);">
+          <span>Restablecer datos de ejemplo</span>
+          <span>↺</span>
+        </button>
+      </div>
+
+      <div id="resetConfirmBox" style="display:none; margin-top:12px; padding:12px; border-radius:12px; background:var(--rose-soft);">
+        <p style="margin:0 0 10px; font-size:13px; color:var(--text);">¿Seguro que quieres reemplazar tus datos actuales por los ejemplos iniciales?</p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="cancelResetBtn" class="mini-btn" style="flex:1; padding:9px;">Cancelar</button>
+          <button type="button" id="confirmResetBtn" class="btn-danger" style="flex:1; padding:9px; font-size:13px;">Sí, restablecer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-app Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pulso_daily_app_v1';
+      const THEME_KEY = 'pulso_theme_v1';
+
+      const todayISO = () => {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+
+      const addDaysISO = (days) => {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      };
+
+      const nowTime = (offsetMins = 0) => {
+        const d = new Date(Date.now() + offsetMins * 60000);
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+      const defaultState = () => ({
+        notes: [
+          {
+            id: uid(),
+            title: 'Plan de la semana',
+            body: '• Revisar prioridades antes de las 9:00\n• Reservar 20 min de caminata\n• Ordenar escritorio el viernes',
+            category: 'Personal',
+            color: 'blue',
+            pinned: true,
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: uid(),
+            title: 'Lista rápida de compras',
+            body: '☐ Café en grano\n☐ Fruta de temporada\n☐ Agua con gas\n☐ Pan integral',
+            category: 'Personal',
+            color: 'green',
+            pinned: false,
+            updatedAt: new Date(Date.now() - 3600000 * 5).toISOString()
+          },
+          {
+            id: uid(),
+            title: 'Ideas de proyecto',
+            body: 'Simplificar el flujo de captura para que cualquier pensamiento se guarde en menos de 2 toques.',
+            category: 'Ideas',
+            color: 'amber',
+            pinned: false,
+            updatedAt: new Date(Date.now() - 3600000 * 12).toISOString()
+          }
+        ],
+        tasks: [
+          {
+            id: uid(),
+            title: 'Definir las 3 prioridades del día',
+            priority: 'alta',
+            date: todayISO(),
+            notes: 'Enfocarse en lo que mayor impacto genera hoy.',
+            done: true,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: uid(),
+            title: 'Responder mensajes pendientes',
+            priority: 'media',
+            date: todayISO(),
+            notes: 'Revisar solo en bloques de 15 minutos.',
+            done: false,
+            createdAt: new Date().toISOString()
+          },
+          {
+            id: uid(),
+            title: 'Organizar documentos de la carpeta personal',
+            priority: 'baja',
+            date: addDaysISO(1),
+            notes: '',
+            done: false,
+            createdAt: new Date().toISOString()
+          }
+        ],
+        reminders: [
+          {
+            id: uid(),
+            title: 'Tomar agua y estirar la espalda',
+            date: todayISO(),
+            time: nowTime(45),
+            repeat: 'Diario',
+            done: false,
+            notified: false
+          },
+          {
+            id: uid(),
+            title: 'Revisar agenda de mañana',
+            date: todayISO(),
+            time: '20:00',
+            repeat: 'Diario',
+            done: false,
+            notified: false
+          }
+        ]
+      });
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+            reminders: Array.isArray(parsed.reminders) ? parsed.reminders : []
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors inside restricted frames
+        }
+      }
+
+      let state = loadState();
+      let currentTab = 'hoy';
+      let quickType = 'task';
+      let noteFilter = 'Todas';
+      let taskFilter = 'pendientes';
+      let reminderFilter = 'activos';
+      let editing = null; // { type: 'note'|'task'|'reminder', id: string|null }
+      let selectedColor = 'default';
+      let selectedPinned = false;
+
+      // DOM helpers
+      const $ = id => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        if (iso === todayISO()) return 'Hoy';
+        if (iso === addDaysISO(1)) return 'Mañana';
+        if (iso === addDaysISO(-1)) return 'Ayer';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+      }
+
+      function formatRelativeTime(iso) {
+        if (!iso) return '';
+        const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+        if (diff < 1) return 'Ahora';
+        if (diff < 60) return `Hace ${diff} min`;
+        const h = Math.floor(diff / 60);
+        if (h < 24) return `Hace ${h} h`;
+        const d = Math.floor(h / 24);
+        return `Hace ${d} d`;
+      }
+
+      // Theme handling
+      function applyTheme(theme) {
+        const dark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        $('themeColorMeta').setAttribute('content', dark ? '#000000' : '#F2F2F7');
+        $('themeIcon').innerHTML = dark
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+
+      let currentTheme = 'light';
+      try {
+        currentTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) {}
+      applyTheme(currentTheme);
+
+      $('themeToggleBtn').addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(currentTheme);
+        try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
+      });
+
+      // Header & greeting
+      function updateHeader() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+        $('headerDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        const titles = { hoy: 'Hoy', notas: 'Notas', tareas: 'Tareas', recordatorios: 'Recordatorios' };
+        $('headerTitle').textContent = titles[currentTab] || 'Pulso';
+
+        const hr = now.getHours();
+        const greet = hr < 12 ? '¡Buenos días!' : hr < 19 ? '¡Buenas tardes!' : '¡Buenas noches!';
+        $('greetingText').textContent = greet;
+      }
+
+      // Render Note Card HTML
+      function noteCardHtml(note) {
+        const bgVar = `var(--note-${note.color || 'default'})`;
+        return `
+          <article class="note-card" style="background:${bgVar};" data-open-note="${escapeHtml(note.id)}">
+            <div class="note-card-top">
+              <h4 class="note-title">${escapeHtml(note.title)}</h4>
+              <button type="button" class="pin-btn ${note.pinned ? 'pinned' : ''}" data-pin-note="${escapeHtml(note.id)}" aria-label="Fijar nota">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6a1 1 0 0 0 1-1V4H8v1a1 1 0 0 0 1 1v4.76z"/></svg>
+              </button>
+            </div>
+            <p class="note-preview">${escapeHtml(note.body || 'Sin contenido adicional')}</p>
+            <div class="note-footer">
+              <span>${escapeHtml(note.category || 'Personal')}</span>
+              <span>${formatRelativeTime(note.updatedAt)}</span>
+            </div>
+          </article>
+        `;
+      }
+
+      // Render Task Card HTML
+      function taskCardHtml(task) {
+        const prioLabel = task.priority === 'alta' ? 'Alta' : task.priority === 'baja' ? 'Baja' : 'Media';
+        return `
+          <div class="item-card ${task.done ? 'completed' : ''}" data-open-task="${escapeHtml(task.id)}">
+            <button type="button" class="check-circle ${task.done ? 'checked' : ''} priority-${escapeHtml(task.priority)}" data-toggle-task="${escapeHtml(task.id)}" aria-label="Completar tarea">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(task.title)}</div>
+              <div class="item-meta">
+                <span class="badge badge-${escapeHtml(task.priority)}">${prioLabel}</span>
+                ${task.date ? `<span>${formatShortDate(task.date)}</span>` : ''}
+                ${task.notes ? `<span style="opacity:0.8;">• Con notas</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Render Reminder Card HTML
+      function reminderCardHtml(rem) {
+        return `
+          <div class="item-card ${rem.done ? 'completed' : ''}" data-open-rem="${escapeHtml(rem.id)}">
+            <button type="button" class="check-circle ${rem.done ? 'checked' : ''}" data-toggle-rem="${escapeHtml(rem.id)}" aria-label="Completar recordatorio">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <div class="item-body">
+              <div class="item-title">${escapeHtml(rem.title)}</div>
+              <div class="item-meta">
+                <span class="badge badge-time">${formatShortDate(rem.date)} · ${escapeHtml(rem.time || '09:00')}</span>
+                ${rem.repeat && rem.repeat !== 'Una vez' ? `<span class="badge badge-repeat">${escapeHtml(rem.repeat)}</span>` : ''}
+              </div>
+            </div>
+            ${!rem.done ? `
+              <div class="item-actions-inline">
+                <button type="button" class="mini-btn" data-snooze-rem="${escapeHtml(rem.id)}" title="Posponer 15 minutos">+15m</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        updateHeader();
+
+        const tISO = todayISO();
+        const todayTasks = state.tasks.filter(t => !t.date || t.date === tISO);
+        const doneToday = todayTasks.filter(t => t.done).length;
+        const totalToday = todayTasks.length;
+        const pct = totalToday ? Math.round((doneToday / totalToday) * 100) : 0;
+
+        // Hero ring
+        const circ = 2 * Math.PI * 28;
+        $('progressRing').style.strokeDashoffset = String(circ * (1 - pct / 100));
+        $('progressPct').textContent = `${pct}%`;
+        $('progressSummary').textContent = totalToday
+          ? `${doneToday} de ${totalToday} tareas de hoy completadas.`
+          : 'Sin tareas para hoy. Añade una abajo.';
+
+        // Stats
+        $('statTasks').textContent = String(state.tasks.filter(t => !t.done && (!t.date || t.date === tISO)).length);
+        $('statReminders').textContent = String(state.reminders.filter(r => !r.done).length);
+        $('statNotes').textContent = String(state.notes.length);
+
+        // Home: Upcoming Reminders (max 3)
+        const activeRems = [...state.reminders]
+          .filter(r => !r.done)
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+        $('homeReminders').innerHTML = activeRems.length
+          ? activeRems.slice(0, 3).map(reminderCardHtml).join('')
+          : `<div class="empty-state"><p>Todo al día. No tienes recordatorios pendientes.</p></div>`;
+
+        // Home: Today tasks (max 4)
+        const homeTaskList = [...todayTasks].sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          const rank = { alta: 0, media: 1, baja: 2 };
+          return (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1);
+        });
+        $('homeTasks').innerHTML = homeTaskList.length
+          ? homeTaskList.slice(0, 4).map(taskCardHtml).join('')
+          : `<div class="empty-state"><p>No hay tareas para hoy. ¡Disfruta o crea una nueva!</p></div>`;
+
+        // Home: Notes (max 4, pinned first)
+        const sortedNotes = [...state.notes].sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+        });
+        $('homeNotes').innerHTML = sortedNotes.length
+          ? sortedNotes.slice(0, 4).map(noteCardHtml).join('')
+          : `<div class="empty-state" style="grid-column:1/-1;"><p>Aún no has guardado notas.</p></div>`;
+
+        // Notes View
+        const q = ($('noteSearch').value || '').trim().toLowerCase();
+        const filteredNotes = sortedNotes.filter(n => {
+          const matchCat = noteFilter === 'Todas'
+            || (noteFilter === 'Fijadas' && n.pinned)
+            || n.category === noteFilter;
+          const matchQ = !q || n.title.toLowerCase().includes(q) || (n.body || '').toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        $('notesList').innerHTML = filteredNotes.length
+          ? filteredNotes.map(noteCardHtml).join('')
+          : `<div class="empty-state" style="grid-column:1/-1;"><p>No se encontraron notas con ese filtro.</p></div>`;
+
+        // Tasks View
+        const filteredTasks = [...state.tasks].filter(t => {
+          if (taskFilter === 'pendientes') return !t.done;
+          if (taskFilter === 'hoy') return t.date === tISO;
+          if (taskFilter === 'alta') return !t.done && t.priority === 'alta';
+          if (taskFilter === 'completadas') return t.done;
+          return true;
+        }).sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          const rank = { alta: 0, media: 1, baja: 2 };
+          return (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1);
+        });
+        $('tasksList').innerHTML = filteredTasks.length
+          ? filteredTasks.map(taskCardHtml).join('')
+          : `<div class="empty-state"><p>Sin tareas en esta vista.</p></div>`;
+        $('clearDoneTasksBtn').style.display = state.tasks.some(t => t.done) ? 'inline-block' : 'none';
+
+        // Reminders View
+        const filteredRems = [...state.reminders].filter(r => {
+          if (reminderFilter === 'activos') return !r.done;
+          if (reminderFilter === 'hoy') return !r.done && r.date === tISO;
+          if (reminderFilter === 'completados') return r.done;
+          return true;
+        }).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+        $('remindersList').innerHTML = filteredRems.length
+          ? filteredRems.map(reminderCardHtml).join('')
+          : `<div class="empty-state"><p>No hay recordatorios en esta vista.</p></div>`;
+      }
+
+      // Navigation
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const target = $(`view-${tab}`);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        updateHeader();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+      });
+
+      // Scroll border effect
+      window.addEventListener('scroll', () => {
+        $('topHeader').classList.toggle('scrolled', window.scrollY > 10);
+      }, { passive: true });
+
+      // Quick Capture
+      document.querySelectorAll('.qtype-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quickType = btn.dataset.qtype;
+          document.querySelectorAll('.qtype-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      function handleQuickAdd() {
+        const text = $('quickInput').value.trim();
+        if (!text) {
+          $('quickInput').focus();
+          return;
+        }
+        if (quickType === 'note') {
+          state.notes.unshift({
+            id: uid(),
+            title: text,
+            body: '',
+            category: 'Personal',
+            color: 'default',
+            pinned: false,
+            updatedAt: new Date().toISOString()
+          });
+          showToast('Nota guardada');
+        } else if (quickType === 'task') {
+          state.tasks.unshift({
+            id: uid(),
+            title: text,
+            priority: 'media',
+            date: todayISO(),
+            notes: '',
+            done: false,
+            createdAt: new Date().toISOString()
+          });
+          showToast('Tarea añadida para hoy');
+        } else {
+          state.reminders.unshift({
+            id: uid(),
+            title: text,
+            date: todayISO(),
+            time: nowTime(60),
+            repeat: 'Una vez',
+            done: false,
+            notified: false
+          });
+          showToast('Recordatorio programado (+1 h)');
+        }
+        $('quickInput').value = '';
+        saveState();
+        renderAll();
+      }
+
+      $('quickAddBtn').addEventListener('click', handleQuickAdd);
+      $('quickInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleQuickAdd();
+        }
+      });
+
+      // Filters
+      $('noteSearch').addEventListener('input', renderAll);
+      document.querySelectorAll('#noteFilters .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          noteFilter = ch.dataset.filter;
+          document.querySelectorAll('#noteFilters .chip').forEach(c => c.classList.toggle('active', c === ch));
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#taskFilters .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          taskFilter = ch.dataset.filter;
+          document.querySelectorAll('#taskFilters .chip').forEach(c => c.classList.toggle('active', c === ch));
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#reminderFilters .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          reminderFilter = ch.dataset.filter;
+          document.querySelectorAll('#reminderFilters .chip').forEach(c => c.classList.toggle('active', c === ch));
+          renderAll();
+        });
+      });
+
+      $('clearDoneTasksBtn').addEventListener('click', () => {
+        state.tasks = state.tasks.filter(t => !t.done);
+        saveState();
+        renderAll();
+        showToast('Tareas completadas eliminadas');
+      });
+
+      // Delegated clicks for cards & quick actions
+      document.body.addEventListener('click', e => {
+        const pinBtn = e.target.closest('[data-pin-note]');
+        if (pinBtn) {
+          e.stopPropagation();
+          const n = state.notes.find(x => x.id === pinBtn.dataset.pinNote);
+          if (n) {
+            n.pinned = !n.pinned;
+            saveState();
+            renderAll();
+            showToast(n.pinned ? 'Nota fijada' : 'Nota desfijada');
+          }
+          return;
+        }
+
+        const tglTask = e.target.closest('[data-toggle-task]');
+        if (tglTask) {
+          e.stopPropagation();
+          const t = state.tasks.find(x => x.id === tglTask.dataset.toggleTask);
+          if (t) {
+            t.done = !t.done;
+            saveState();
+            renderAll();
+            showToast(t.done ? '¡Tarea completada!' : 'Tarea reabierta');
+          }
+          return;
+        }
+
+        const tglRem = e.target.closest('[data-toggle-rem]');
+        if (tglRem) {
+          e.stopPropagation();
+          const r = state.reminders.find(x => x.id === tglRem.dataset.toggleRem);
+          if (r) {
+            r.done = !r.done;
+            saveState();
+            renderAll();
+            showToast(r.done ? 'Recordatorio completado' : 'Recordatorio reactivado');
+          }
+          return;
+        }
+
+        const snooze = e.target.closest('[data-snooze-rem]');
+        if (snooze) {
+          e.stopPropagation();
+          const r = state.reminders.find(x => x.id === snooze.dataset.snoozeRem);
+          if (r) {
+            const parts = (r.time || '09:00').split(':');
+            const dt = new Date();
+            dt.setHours(Number(parts[0]) || 9, (Number(parts[1]) || 0) + 15, 0, 0);
+            const pad = n => String(n).padStart(2, '0');
+            r.time = `${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+            r.notified = false;
+            saveState();
+            renderAll();
+            showToast(`Pospuesto a las ${r.time}`);
+          }
+          return;
+        }
+
+        const openNote = e.target.closest('[data-open-note]');
+        if (openNote) {
+          openEditor('note', openNote.dataset.openNote);
+          return;
+        }
+
+        const openTask = e.target.closest('[data-open-task]');
+        if (openTask) {
+          openEditor('task', openTask.dataset.openTask);
+          return;
+        }
+
+        const openRem = e.target.closest('[data-open-rem]');
+        if (openRem) {
+          openEditor('reminder', openRem.dataset.openRem);
+          return;
+        }
+      });
+
+      // Editor Bottom Sheet
+      function syncEditorTypeUI(type) {
+        editing.type = type;
+        document.querySelectorAll('#editorTypeSwitch .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.etype === type);
+        });
+        $('fieldsNote').style.display = type === 'note' ? 'block' : 'none';
+        $('fieldsTask').style.display = type === 'task' ? 'block' : 'none';
+        $('fieldsReminder').style.display = type === 'reminder' ? 'block' : 'none';
+        const headingLabels = {
+          note: editing.id ? 'Editar nota' : 'Nueva nota',
+          task: editing.id ? 'Editar tarea' : 'Nueva tarea',
+          reminder: editing.id ? 'Editar recordatorio' : 'Nuevo recordatorio'
+        };
+        $('editorHeading').textContent = headingLabels[type];
+      }
+
+      function syncPinField() {
+        $('pinFieldLabel').textContent = selectedPinned ? 'Fijada' : 'No fijada';
+        $('pinFieldDot').textContent = selectedPinned ? '●' : '○';
+        $('pinFieldDot').style.color = selectedPinned ? 'var(--amber)' : 'var(--text-tertiary)';
+      }
+
+      function syncSwatches() {
+        document.querySelectorAll('#colorSwatches .swatch').forEach(sw => {
+          sw.classList.toggle('active', sw.dataset.color === selectedColor);
+        });
+      }
+
+      function openEditor(type = 'note', id = null) {
+        editing = { type, id };
+        $('editorTypeSwitch').style.display = id ? 'none' : 'grid';
+        $('deleteItemBtn').style.display = id ? 'inline-flex' : 'none';
+
+        // Reset defaults
+        $('fieldTitle').value = '';
+        $('fieldBody').value = '';
+        $('fieldCategory').value = 'Personal';
+        selectedColor = 'default';
+        selectedPinned = false;
+        $('fieldPriority').value = 'media';
+        $('fieldTaskDate').value = todayISO();
+        $('fieldTaskNotes').value = '';
+        $('fieldRemDate').value = todayISO();
+        $('fieldRemTime').value = nowTime(30);
+        $('fieldRemRepeat').value = 'Una vez';
+
+        if (id) {
+          if (type === 'note') {
+            const n = state.notes.find(x => x.id === id);
+            if (n) {
+              $('fieldTitle').value = n.title;
+              $('fieldBody').value = n.body || '';
+              $('fieldCategory').value = n.category || 'Personal';
+              selectedColor = n.color || 'default';
+              selectedPinned = !!n.pinned;
+            }
+          } else if (type === 'task') {
+            const t = state.tasks.find(x => x.id === id);
+            if (t) {
+              $('fieldTitle').value = t.title;
+              $('fieldPriority').value = t.priority || 'media';
+              $('fieldTaskDate').value = t.date || todayISO();
+              $('fieldTaskNotes').value = t.notes || '';
+            }
+          } else if (type === 'reminder') {
+            const r = state.reminders.find(x => x.id === id);
+            if (r) {
+              $('fieldTitle').value = r.title;
+              $('fieldRemDate').value = r.date || todayISO();
+              $('fieldRemTime').value = r.time || nowTime(30);
+              $('fieldRemRepeat').value = r.repeat || 'Una vez';
+            }
+          }
+        }
+
+        syncEditorTypeUI(type);
+        syncPinField();
+        syncSwatches();
+        $('editorBackdrop').classList.add('open');
+        setTimeout(() => $('fieldTitle').focus(), 120);
+      }
+
+      function closeEditor() {
+        $('editorBackdrop').classList.remove('open');
+        editing = null;
+      }
+
+      $('fabBtn').addEventListener('click', () => {
+        const defaultType = currentTab === 'tareas' ? 'task' : currentTab === 'recordatorios' ? 'reminder' : 'note';
+        openEditor(defaultType, null);
+      });
+
+      $('closeEditorBtn').addEventListener('click', closeEditor);
+      $('editorBackdrop').addEventListener('click', e => {
+        if (e.target === $('editorBackdrop')) closeEditor();
+      });
+
+      document.querySelectorAll('#editorTypeSwitch .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (editing && !editing.id) syncEditorTypeUI(btn.dataset.etype);
+        });
+      });
+
+      $('togglePinField').addEventListener('click', () => {
+        selectedPinned = !selectedPinned;
+        syncPinField();
+      });
+
+      document.querySelectorAll('#colorSwatches .swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          selectedColor = sw.dataset.color;
+          syncSwatches();
+        });
+      });
+
+      // Editor text helpers
+      function insertAtCursor(el, snippet) {
+        const start = el.selectionStart || el.value.length;
+        const end = el.selectionEnd || el.value.length;
+        el.value = el.value.slice(0, start) + snippet + el.value.slice(end);
+        el.focus();
+        el.selectionStart = el.selectionEnd = start + snippet.length;
+      }
+
+      $('insertBulletBtn').addEventListener('click', () => insertAtCursor($('fieldBody'), '\n• '));
+      $('insertCheckBtn').addEventListener('click', () => insertAtCursor($('fieldBody'), '\n☐ '));
+      $('insertTimeBtn').addEventListener('click', () => insertAtCursor($('fieldBody'), `[${nowTime(0)}] `));
+
+      $('editorForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!editing) return;
+        const title = $('fieldTitle').value.trim();
+        if (!title) return;
+
+        if (editing.type === 'note') {
+          if (editing.id) {
+            const n = state.notes.find(x => x.id === editing.id);
+            if (n) {
+              n.title = title;
+              n.body = $('fieldBody').value;
+              n.category = $('fieldCategory').value;
+              n.color = selectedColor;
+              n.pinned = selectedPinned;
+              n.updatedAt = new Date().toISOString();
+            }
+            showToast('Nota actualizada');
+          } else {
+            state.notes.unshift({
+              id: uid(),
+              title,
+              body: $('fieldBody').value,
+              category: $('fieldCategory').value,
+              color: selectedColor,
+              pinned: selectedPinned,
+              updatedAt: new Date().toISOString()
+            });
+            showToast('Nota creada');
+          }
+        } else if (editing.type === 'task') {
+          if (editing.id) {
+            const t = state.tasks.find(x => x.id === editing.id);
+            if (t) {
+              t.title = title;
+              t.priority = $('fieldPriority').value;
+              t.date = $('fieldTaskDate').value || todayISO();
+              t.notes = $('fieldTaskNotes').value;
+            }
+            showToast('Tarea actualizada');
+          } else {
+            state.tasks.unshift({
+              id: uid(),
+              title,
+              priority: $('fieldPriority').value,
+              date: $('fieldTaskDate').value || todayISO(),
+              notes: $('fieldTaskNotes').value,
+              done: false,
+              createdAt: new Date().toISOString()
+            });
+            showToast('Tarea creada');
+          }
+        } else if (editing.type === 'reminder') {
+          if (editing.id) {
+            const r = state.reminders.find(x => x.id === editing.id);
+            if (r) {
+              r.title = title;
+              r.date = $('fieldRemDate').value || todayISO();
+              r.time = $('fieldRemTime').value || '09:00';
+              r.repeat = $('fieldRemRepeat').value;
+              r.notified = false;
+            }
+            showToast('Recordatorio actualizado');
+          } else {
+            state.reminders.unshift({
+              id: uid(),
+              title,
+              date: $('fieldRemDate').value || todayISO(),
+              time: $('fieldRemTime').value || '09:00',
+              repeat: $('fieldRemRepeat').value,
+              done: false,
+              notified: false
+            });
+            showToast('Recordatorio guardado');
+          }
+        }
+
+        saveState();
+        closeEditor();
+        renderAll();
+      });
+
+      $('deleteItemBtn').addEventListener('click', () => {
+        if (!editing || !editing.id) return;
+        if (editing.type === 'note') state.notes = state.notes.filter(x => x.id !== editing.id);
+        if (editing.type === 'task') state.tasks = state.tasks.filter(x => x.id !== editing.id);
+        if (editing.type === 'reminder') state.reminders = state.reminders.filter(x => x.id !== editing.id);
+        saveState();
+        closeEditor();
+        renderAll();
+        showToast('Elemento eliminado');
+      });
+
+      // Settings Sheet
+      function updateNotifStatus() {
+        if (!('Notification' in window)) {
+          $('notifStatus').textContent = 'No disponible';
+          return;
+        }
+        const map = { granted: 'Activos', denied: 'Bloqueados', default: 'Activar' };
+        $('notifStatus').textContent = map[Notification.permission] || 'Activar';
+      }
+
+      $('settingsBtn').addEventListener('click', () => {
+        updateNotifStatus();
+        $('resetConfirmBox').style.display = 'none';
+        $('settingsBackdrop').classList.add('open');
+      });
+      $('closeSettingsBtn').addEventListener('click', () => $('settingsBackdrop').classList.remove('open'));
+      $('settingsBackdrop').addEventListener('click', e => {
+        if (e.target === $('settingsBackdrop')) $('settingsBackdrop').classList.remove('open');
+      });
+
+      $('notifPermBtn').addEventListener('click', () => {
+        try {
+          if (!('Notification' in window)) {
+            showToast('Usa los avisos dentro de la app');
+            return;
+          }
+          Notification.requestPermission().then(() => {
+            updateNotifStatus();
+            showToast(Notification.permission === 'granted' ? 'Notificaciones activadas' : 'Avisos dentro de la app activos');
+          });
+        } catch (e) {
+          showToast('No se pudieron activar las notificaciones del sistema');
+        }
+      });
+
+      $('exportDataBtn').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pulso_respaldo_${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Copia de seguridad descargada');
+        } catch (e) {
+          showToast('No se pudo exportar el archivo');
+        }
+      });
+
+      $('importDataInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed.notes) && Array.isArray(parsed.tasks) && Array.isArray(parsed.reminders)) {
+              state = parsed;
+              saveState();
+              renderAll();
+              $('settingsBackdrop').classList.remove('open');
+              showToast('Copia importada con éxito');
+            } else {
+              showToast('El archivo no tiene el formato correcto');
+            }
+          } catch (err) {
+            showToast('Error al leer el archivo JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      $('resetDemoBtn').addEventListener('click', () => {
+        $('resetConfirmBox').style.display = 'block';
+      });
+      $('cancelResetBtn').addEventListener('click', () => {
+        $('resetConfirmBox').style.display = 'none';
+      });
+      $('confirmResetBtn').addEventListener('click', () => {
+        state = defaultState();
+        saveState();
+        renderAll();
+        $('resetConfirmBox').style.display = 'none';
+        $('settingsBackdrop').classList.remove('open');
+        showToast('Datos de ejemplo restablecidos');
+      });
+
+      // Live reminder checker (in-app toast + optional browser notification)
+      setInterval(() => {
+        const tDate = todayISO();
+        const tTime = nowTime(0);
+        let changed = false;
+        state.reminders.forEach(r => {
+          if (!r.done && !r.notified && r.date === tDate && r.time === tTime) {
+            r.notified = true;
+            changed = true;
+            showToast(`Recordatorio: ${r.title}`);
+            try {
+              if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('Pulso — Recordatorio', { body: r.title });
+              }
+            } catch (e) {}
+          }
+        });
+        if (changed) saveState();
+      }, 15000);
+
+      // Escape key closes modals
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeEditor();
+          $('settingsBackdrop').classList.remove('open');
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
